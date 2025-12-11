@@ -1,0 +1,62 @@
+<!--
+  Main Layout Template for Shuffled Questions Game
+  
+  This is the master layout template that provides the basic HTML structure
+  for all pages in the application. It uses EJS templating to inject page-specific
+  content into the main body section.
+  
+  Features:
+  - Responsive viewport configuration
+  - Semantic HTML structure
+  - Placeholder areas for navigation and footer
+  - Content injection point for page-specific templates
+  
+  @author [Your Name]
+  @version 1.0.0
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Character encoding for proper text display -->
+    <meta charset="UTF-8">
+    
+    <!-- Responsive viewport configuration for mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Page title - can be customized per page -->
+    <title>Shuffled Questions Game - AI-Powered Word Puzzles</title>
+    
+    <!-- Meta description for SEO -->
+    <meta name="description" content="An interactive AI-powered word puzzle game that challenges users to arrange shuffled words into correct questions using Google Gemini AI.">
+    
+    <!-- Meta keywords for SEO -->
+    <meta name="keywords" content="word puzzle, AI game, educational game, question formation, Google Gemini">
+    
+    <!-- Author information -->
+    <meta name="author" content="[Your Name]">
+    
+    <!-- Favicon (add when available) -->
+    <!-- <link rel="icon" type="image/x-icon" href="/favicon.ico"> -->
+</head>
+<body>
+    <!-- Header section for navigation and branding -->
+    <header>
+        <!-- Navigation placeholder - can be expanded with menu items -->
+        <nav>
+            <!-- Future navigation items can be added here -->
+        </nav>
+    </header>
+    
+    <!-- Main content area where page-specific content is injected -->
+    <main>
+        <!-- EJS body injection point - content from individual pages appears here -->
+        <%- body %>    
+    </main>
+    
+    <!-- Footer section for additional information and links -->
+    <footer>
+        <!-- Footer content placeholder - can include copyright, links, etc. -->
+        <p>&copy; 2024 Shuffled Questions Game. Built with Node.js and Google Gemini AI.</p>
+    </footer>
+</body>
+</html>

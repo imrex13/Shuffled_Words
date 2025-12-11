@@ -1,0 +1,49 @@
+{
+  "name": "shuffled-questions-game",
+  "version": "1.0.0",
+  "description": "An interactive AI-powered word puzzle game that challenges users to arrange shuffled words into correct questions using Google Gemini AI for dynamic content generation.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "ai",
+    "game",
+    "word-puzzle",
+    "education",
+    "google-gemini",
+    "nodejs",
+    "express",
+    "mongodb",
+    "interactive",
+    "web-game"
+  ],
+  "author": "[Your Name] <your.email@example.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/[your-username]/shuffled-questions-game.git"
+  },
+  "bugs": {
+    "url": "https://github.com/[your-username]/shuffled-questions-game/issues"
+  },
+  "homepage": "https://github.com/[your-username]/shuffled-questions-game#readme",
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-ejs-layouts": "^2.5.1",
+    "mongoose": "^8.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

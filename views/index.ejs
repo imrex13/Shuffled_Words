@@ -1,0 +1,553 @@
+<!--
+  Shuffled Questions Game - Main Game Interface
+  
+  This is the primary user interface for the AI-powered word puzzle game.
+  It provides an interactive experience where users arrange shuffled words
+  to form correct questions that match given answers.
+  
+  Key Features:
+  - Dynamic question generation using Google Gemini AI
+  - Interactive word selection and arrangement system
+  - Real-time answer validation with visual feedback
+  - Responsive design with modern dark theme
+  - Smooth animations and user-friendly interactions
+  
+  Technical Implementation:
+  - Vanilla JavaScript for client-side interactivity
+  - CSS3 for modern styling and animations
+  - Fetch API for asynchronous server communication
+  - DOM manipulation for dynamic content updates
+  
+  Game Flow:
+  1. User clicks "New Question" to generate AI-powered content
+  2. System displays answer and shuffled words
+  3. User arranges words in correct order
+  4. System validates arrangement and provides feedback
+  
+  @author [Your Name]
+  @version 1.0.0
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Character encoding and viewport configuration -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Page title and meta information -->
+  <title>Shuffled Questions Game - AI Word Puzzles</title>
+  <meta name="description" content="Challenge yourself with AI-generated word puzzles. Arrange shuffled words to form the correct question!">
+  
+  <!-- Embedded CSS Styles for Game Interface -->
+  <style>
+    /* 
+     * Global Styles and Layout Configuration
+     * Implements a modern dark theme with responsive design
+     */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a1a;           /* Dark background for modern look */
+      color: #fff;                   /* White text for contrast */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;            /* Full viewport height */
+      box-sizing: border-box;
+    }
+    
+    /* 
+     * Main Game Container
+     * Central container that holds all game elements
+     */
+    .container {
+      text-align: center;
+      background: #2c2c2c;          /* Slightly lighter background */
+      padding: 30px;
+      border-radius: 20px;          /* Rounded corners for modern look */
+      box-shadow: 0 0 30px rgba(0,0,0,0.5);  /* Subtle shadow for depth */
+      width: 90%;
+      max-width: 600px;             /* Responsive width with maximum */
+      margin: 0 auto;
+    }
+    
+    /* 
+     * Button Styling
+     * Consistent button design throughout the application
+     */
+    button {
+      background: #00c6ff;          /* Primary brand color (cyan) */
+      border: none;
+      padding: 10px 20px;
+      color: #000;                  /* Black text on light background */
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: all 0.3s ease;    /* Smooth hover transitions */
+      margin: 5px;
+      font-weight: 600;
+    }
+    
+    /* Button hover effects for better user feedback */
+    button:hover {
+      background: #00aaff;          /* Darker shade on hover */
+      transform: translateY(-2px);   /* Subtle lift effect */
+    }
+    
+    /* Disabled button state for loading/processing */
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    /* 
+     * Word Selection Interface
+     * Container for shuffled word buttons
+     */
+    .word-buttons {
+      display: flex;
+      flex-wrap: wrap;              /* Allow wrapping on smaller screens */
+      justify-content: center;
+      margin: 20px 0;
+      gap: 8px;                     /* Space between word buttons */
+    }
+    
+    /* 
+     * Answer Arrangement Area
+     * Visual slots where users place their word selections
+     */
+    .answer-slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+      min-height: 60px;             /* Maintain height even when empty */
+    }
+    
+    /* 
+     * Individual Answer Slot Styling
+     * Visual representation of word placement areas
+     */
+    .answer-slot {
+      width: 80px;
+      height: 40px;
+      border: 2px dashed #00c6ff;   /* Dashed border indicates drop zone */
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,198,255,0.1);  /* Subtle background tint */
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    /* Filled slot styling when word is placed */
+    .filled-slot {
+      background: rgba(0,198,255,0.3);  /* More prominent background */
+      border-style: solid;              /* Solid border indicates filled */
+      color: #fff;
+    }
+    
+    /* Hover effect for interactive slots */
+    .answer-slot:hover {
+      background: rgba(0,198,255,0.2);
+      border-color: #00aaff;
+    }
+    
+    /* 
+     * Feedback and Result Display
+     * Styling for success/error messages
+     */
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 5px;
+      font-size: 18px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    /* Success state styling */
+    .success {
+      background: rgba(0,255,0,0.2);   /* Green background for success */
+      color: #0f0;
+      border: 2px solid #0f0;
+    }
+    
+    /* Error state styling */
+    .error {
+      background: rgba(255,0,0,0.2);   /* Red background for errors */
+      color: #f44;
+      border: 2px solid #f44;
+    }
+    
+    /* Utility class to hide elements */
+    .hidden {
+      display: none;
+    }
+    
+    /* 
+     * Responsive Design
+     * Adjustments for smaller screens
+     */
+    @media (max-width: 768px) {
+      .container {
+        width: 95%;
+        padding: 20px;
+      }
+      
+      .answer-slot {
+        width: 70px;
+        height: 35px;
+        font-size: 12px;
+      }
+      
+      button {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+    }
+    
+    /* 
+     * Animation Classes
+     * Smooth transitions for dynamic content
+     */
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Game Container -->
+  <div class="container">
+    <!-- Game Title and Description -->
+    <h1>🌀 Shuffled Questions Game</h1>
+    <p>Arrange the words to form the correct question that leads to the given answer!</p>
+    
+    <!-- Primary Action Button -->
+    <button id="generateBtn" onclick="generateNewQuestion()">New Question</button>
+    
+    <!-- Game Play Area (Initially Hidden) -->
+    <div id="gameArea" class="hidden">
+      <!-- Answer Display Section -->
+      <h3>Answer: <span id="answerDisplay"></span></h3>
+      <p>Form a question with <span id="wordCount">0</span> words:</p>
+      
+      <!-- Word Arrangement Slots -->
+      <div class="answer-slots" id="answerSlots">
+        <!-- Dynamic slots are created here by JavaScript -->
+      </div>
+      
+      <!-- Available Word Buttons -->
+      <div class="word-buttons" id="wordButtons">
+        <!-- Dynamic word buttons are created here by JavaScript -->
+      </div>
+      
+      <!-- Game Control Buttons -->
+      <button id="checkBtn" onclick="checkAnswer()">Check Answer</button>
+      <button id="resetBtn" onclick="resetSelections()">Reset</button>
+      
+      <!-- Result Display Area -->
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <!-- 
+    Game Logic JavaScript
+    Handles all client-side interactivity and server communication
+  -->
+  <script>
+    /*
+     * Global Game State Variables
+     * These variables maintain the current game state on the client side
+     */
+    let selectedWords = [];          // Array of words selected by user in order
+    let correctQuestionLength = 0;   // Number of words in the correct question
+    let shuffledWords = [];          // Array of all available words (including distractors)
+
+    /**
+     * Generate New Question Function
+     * 
+     * Initiates a new game by calling the server API to generate
+     * AI-powered question content and sets up the game interface.
+     * 
+     * Process:
+     * 1. Disable UI and show loading state
+     * 2. Call server API for new question generation
+     * 3. Parse response and set up game elements
+     * 4. Create interactive word buttons and answer slots
+     * 5. Reset game state and enable UI
+     */
+    async function generateNewQuestion() {
+      const button = document.getElementById("generateBtn");
+      
+      // Set loading state
+      button.disabled = true;
+      button.textContent = "Generating...";
+      
+      // Hide game area and clear previous results
+      document.getElementById("gameArea").classList.add("hidden");
+      document.getElementById("result").className = "";
+      document.getElementById("result").innerHTML = "";
+
+      try {
+        // Make API call to generate new question
+        const response = await fetch('http://localhost:3000/generate2', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+
+        // Check if request was successful
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // Validate response data
+        if (!data || !data.answer || !data.shuffledWords || !data.questionWordCount) {
+          throw new Error("Invalid response from server");
+        }
+        
+        // Set up game state with received data
+        document.getElementById("answerDisplay").textContent = data.answer;
+        correctQuestionLength = data.questionWordCount;
+        shuffledWords = data.shuffledWords;
+        
+        // Display expected word count to user
+        document.getElementById("wordCount").textContent = correctQuestionLength;
+        
+        // Create answer slots for word arrangement
+        createAnswerSlots();
+        
+        // Create interactive word buttons
+        createWordButtons();
+        
+        // Reset game state
+        selectedWords = [];
+        
+        // Show game area with fade-in animation
+        const gameArea = document.getElementById("gameArea");
+        gameArea.classList.remove("hidden");
+        gameArea.classList.add("fade-in");
+
+      } catch (err) {
+        // Handle and display errors to user
+        const resultDiv = document.getElementById("result");
+        resultDiv.className = "error";
+        resultDiv.innerHTML = `❌ Error: ${err.message}`;
+        resultDiv.classList.remove("hidden");
+        console.error("Error generating question:", err);
+      } finally {
+        // Reset button state regardless of success/failure
+        button.disabled = false;
+        button.textContent = "New Question";
+      }
+    }
+
+    /**
+     * Create Answer Slots Function
+     * 
+     * Dynamically creates the visual slots where users will place
+     * their selected words to form the answer.
+     */
+    function createAnswerSlots() {
+      const answerSlots = document.getElementById("answerSlots");
+      answerSlots.innerHTML = ''; // Clear existing slots
+      
+      // Create one slot for each word in the correct question
+      for (let i = 0; i < correctQuestionLength; i++) {
+        const slot = document.createElement("div");
+        slot.className = "answer-slot";
+        slot.dataset.index = i;
+        
+        // Add click handler to remove words from slots
+        slot.addEventListener('click', () => removeWordFromSlot(i));
+        
+        answerSlots.appendChild(slot);
+      }
+    }
+
+    /**
+     * Create Word Buttons Function
+     * 
+     * Dynamically creates clickable buttons for each shuffled word
+     * that users can select to build their answer.
+     */
+    function createWordButtons() {
+      const wordButtons = document.getElementById("wordButtons");
+      wordButtons.innerHTML = ''; // Clear existing buttons
+      
+      // Create a button for each shuffled word
+      shuffledWords.forEach((word, index) => {
+        const button = document.createElement("button");
+        button.textContent = word;
+        button.dataset.word = word;
+        
+        // Add click handler for word selection
+        button.addEventListener('click', () => selectWord(word));
+        
+        wordButtons.appendChild(button);
+      });
+    }
+
+    /**
+     * Select Word Function
+     * 
+     * Handles user word selection and adds the word to the
+     * current answer sequence if there's space available.
+     * 
+     * @param {string} word - The word selected by the user
+     */
+    function selectWord(word) {
+      // Check if we've reached the maximum number of words
+      if (selectedWords.length >= correctQuestionLength) {
+        return; // Don't add more words if slots are full
+      }
+      
+      // Add word to selected sequence
+      selectedWords.push(word);
+      
+      // Update visual display
+      updateAnswerSlots();
+      
+      // Clear any previous result messages
+      document.getElementById("result").className = "";
+      document.getElementById("result").innerHTML = "";
+    }
+
+    /**
+     * Remove Word From Slot Function
+     * 
+     * Allows users to remove a word from a specific position
+     * in their answer sequence by clicking on the slot.
+     * 
+     * @param {number} index - The position index to remove word from
+     */
+    function removeWordFromSlot(index) {
+      // Only remove if there's a word at that position
+      if (index < selectedWords.length) {
+        selectedWords.splice(index, 1);
+        updateAnswerSlots();
+        
+        // Clear result messages when user makes changes
+        document.getElementById("result").className = "";
+        document.getElementById("result").innerHTML = "";
+      }
+    }
+
+    /**
+     * Update Answer Slots Function
+     * 
+     * Updates the visual representation of answer slots to reflect
+     * the current state of selected words.
+     */
+    function updateAnswerSlots() {
+      const slots = document.querySelectorAll(".answer-slot");
+      
+      slots.forEach((slot, index) => {
+        if (index < selectedWords.length) {
+          // Slot has a word - show it and mark as filled
+          slot.textContent = selectedWords[index];
+          slot.classList.add("filled-slot");
+        } else {
+          // Slot is empty - clear content and styling
+          slot.textContent = "";
+          slot.classList.remove("filled-slot");
+        }
+      });
+    }
+
+    /**
+     * Reset Selections Function
+     * 
+     * Clears all user selections and resets the game to
+     * the initial state for the current question.
+     */
+    function resetSelections() {
+      selectedWords = [];
+      updateAnswerSlots();
+      
+      // Clear any result messages
+      document.getElementById("result").className = "";
+      document.getElementById("result").innerHTML = "";
+    }
+
+    /**
+     * Check Answer Function
+     * 
+     * Validates the user's word arrangement by sending it to the
+     * server for comparison with the correct answer.
+     * 
+     * Process:
+     * 1. Validate that user has selected correct number of words
+     * 2. Send word sequence to server for validation
+     * 3. Display result with appropriate feedback
+     */
+    async function checkAnswer() {
+      // Validate that user has selected the correct number of words
+      if (selectedWords.length !== correctQuestionLength) {
+        const resultDiv = document.getElementById("result");
+        resultDiv.className = "error";
+        resultDiv.innerHTML = `❌ Please select exactly ${correctQuestionLength} words!`;
+        return;
+      }
+
+      try {
+        // Send user's word sequence to server for validation
+        const response = await fetch('http://localhost:3000/check-answer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sequence: selectedWords })
+        });
+
+        // Check if request was successful
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        const result = await response.json();
+        const resultDiv = document.getElementById("result");
+        
+        if (result.correct) {
+          // Display success message
+          resultDiv.className = "success";
+          resultDiv.innerHTML = "✅ Correct! Well done! 🎉";
+        } else {
+          // Display error message with correct answer
+          resultDiv.className = "error";
+          resultDiv.innerHTML = `❌ Try again!<br><strong>Correct question:</strong> "${result.correctAnswer}"`;
+        }
+        
+      } catch (err) {
+        // Handle validation errors
+        const resultDiv = document.getElementById("result");
+        resultDiv.className = "error";
+        resultDiv.innerHTML = `❌ Error checking answer: ${err.message}`;
+        console.error("Error validating answer:", err);
+      }
+    }
+
+    /*
+     * Initialize Game
+     * Set up any initial state when the page loads
+     */
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🎮 Shuffled Questions Game initialized');
+      console.log('Click "New Question" to start playing!');
+    });
+  </script>
+
+</body>
+</html>
